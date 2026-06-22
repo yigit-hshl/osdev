@@ -111,3 +111,26 @@ enable_a20:
   ret
 
 ; ---- GDT ----
+; Global Descriptor Table - defines memory segments for protected mode
+; Each descriptor is 8 bytes
+; We use a flat model: code and data cover the full 4GB address space
+align 8
+gdt_start:
+  ; Null descriptor (required - CPU uses this to detect invalid selectors)
+  dq 0x0000000000000000
+
+  ; Code segment descriptor: base=0, limit=4GB, ring 0, executable, readable
+  ; Encoding: limit[15:0]=0xFFFF, base[23:0]=0, type=0x9A, limit[19:16]+flags=0xCF, base[31:24]=0
+  dq 0x00CF9A000000FFFF
+
+  ; Data segment descriptor: base=0, limit=4GB, ring 0, writable
+  dq 0x00CF92000000FFFF
+
+gdt_end:
+
+gdt_descriptor:
+  dw gdt_end - gdt_start - 1    ; GDT size - 1
+  dd gdt_start    ; GDT physical address
+
+;---- Data ----
+
